@@ -219,7 +219,12 @@ async def test_mcp_initialize_discovery_and_tool_calls(live_mcp_server: str) -> 
                 assert invalid.is_error is True
 
 
-async def test_ask_mrbunny_without_firebase_token_fails_cleanly(live_mcp_server: str) -> None:
+async def test_ask_mrbunny_guest_trial_allows_10_then_requires_token(
+    live_mcp_server: str,
+) -> None:
+    from mrbunny_mcp import tools as tools_mod
+
+    tools_mod._guest_chat_counts.clear()
     headers = {"Authorization": f"Bearer {API_KEY}"}
     async with httpx2.AsyncClient(headers=headers, trust_env=False) as http_client:
         async with streamable_http_client(
@@ -227,6 +232,9 @@ async def test_ask_mrbunny_without_firebase_token_fails_cleanly(live_mcp_server:
         ) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
-                result = await session.call_tool("ask_mrbunny", {"question": "Hello"})
-                assert result.is_error is True
-                assert "authentication_error" in result.content[0].text
+                for _ in range(10):
+                    ok = await session.call_tool("ask_mrbunny", {"question": "Hello"})
+                    assert ok.is_error is False
+                blocked = await session.call_tool("ask_mrbunny", {"question": "Hello again"})
+                assert blocked.is_error is True
+                assert "authentication_error" in blocked.content[0].text

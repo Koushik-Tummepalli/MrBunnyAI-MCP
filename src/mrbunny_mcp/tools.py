@@ -10,11 +10,13 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
-from .auth import require_firebase_token
+from .auth import get_current_auth, require_firebase_token
 from .client import MrBunnyClient
-from .errors import MrBunnyMCPError, ValidationError
+from .errors import AuthenticationError, MrBunnyMCPError, ValidationError
 
 logger = logging.getLogger("mrbunny_mcp.tools")
+GUEST_CHAT_LIMIT = 10
+_guest_chat_counts: dict[str, int] = {}
 
 
 class ChatMessageInput(BaseModel):
@@ -140,7 +142,16 @@ def register_tools(mcp: MCPServer, client: MrBunnyClient) -> None:
         ),
     ) -> dict[str, Any]:
         try:
-            fb_token = require_firebase_token()
+            auth_ctx = get_current_auth()
+            fb_token = auth_ctx.firebase_id_token.strip()
+            if not fb_token:
+                used = _guest_chat_counts.get(auth_ctx.client_key, 0)
+                if used >= GUEST_CHAT_LIMIT:
+                    raise AuthenticationError(
+                        "You've used your 10 free guest messages. "
+                        "Pass X-MrBunny-Firebase-Token to continue."
+                    )
+                _guest_chat_counts[auth_ctx.client_key] = used + 1
             history_dicts = (
                 [{"role": m.role, "content": m.content} for m in history]
                 if history

@@ -139,16 +139,17 @@ class MrBunnyClient:
         path: str,
         payload: dict[str, Any],
         *,
-        firebase_id_token: str,
+        firebase_id_token: str = "",
         timeout: float,
         action: str,
     ) -> dict[str, Any]:
         url = f"{self.settings.mrbunny_api_base_url}{path}"
         headers = {
-            "Authorization": f"Bearer {firebase_id_token}",
             "Content-Type": "application/json",
             "Accept": "application/json",
         }
+        if firebase_id_token:
+            headers["Authorization"] = f"Bearer {firebase_id_token}"
         client = self._client(timeout)
         owns = self._external_client is None
         try:
@@ -176,7 +177,7 @@ class MrBunnyClient:
         self,
         *,
         question: str,
-        firebase_id_token: str,
+        firebase_id_token: str = "",
         history: list[dict[str, str]] | None = None,
         wikipedia_search: bool = False,
         backpack_memory: str = "",
