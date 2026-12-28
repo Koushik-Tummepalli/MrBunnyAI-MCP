@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: mrbunnyai-mcp
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MRBUNNY_API_BASE_URL
+        value: https://mrbunnyai-koushiktummepalli.vercel.app
+      - key: MCP_PATH
+        value: /mcp
+      - key: MCP_STATELESS_HTTP
+        value: "true"
+      - key: MCP_AUTH_REQUIRED
+        value: "true"
+      - key: MCP_ALLOWED_HOSTS
+        sync: false # Set to your Render hostname, e.g. mrbunnyai-mcp.onrender.com
+      - key: MCP_API_KEY
+        sync: false # Secret: generate with python -c "import secrets; print(secrets.token_urlsafe(32))"
+      - key: FIREBASE_API_KEY
+        sync: false # Optional: Firebase Web API key to pre-verify Firebase ID tokens
+      - key: ALLOWED_ORIGINS
+        value: ""
+      - key: MRBUNNY_OCR_ENABLED
+        value: "false"
+      - key: MRBUNNY_IMAGE_ENABLED
+        value: "true"
+      - key: MRBUNNY_MUSIC_ENABLED
+        value: "true"
+      - key: MRBUNNY_VIDEO_ENABLED
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
