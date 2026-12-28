@@ -70,7 +70,7 @@ MrBunnyAI-MCP/
 | `get_mrbunny_capabilities` | Local config | Endpoint auth only | **Working** | Reports enabled tools, providers, and requirements accurately |
 | `search_wikipedia` | `en.wikipedia.org/w/api.php` | No Firebase token | **Working** | Exact MediaWiki query used by `MrBunny-AI_V3/api/chat.js` (no API key needed) |
 | `ask_mrbunny` | `POST /api/chat` | **Firebase ID token** | **Implemented (live auth verified)** | Reuses MrBunnyAI system prompt, OpenRouter routing, Wikipedia grounding, and Backpack memory |
-| `extract_text_from_image` | `POST /api/ocr` | **Firebase ID token** | **Disabled by default** | Backend `lib/secrets.js` currently has a placeholder `OCR_API_KEY`. Enable with `MRBUNNY_OCR_ENABLED=true` once a real key is configured in Vercel |
+| `extract_text_from_image` | `POST /api/ocr` | **Firebase ID token** | **Enabled in `render.yaml` (live test pending)** | `OCR_API_KEY` is configured as a production secret on `mrbunnyai-koushiktummepalli` (Vercel). Live OCR test requires a Firebase ID token |
 | `generate_image` | `POST /api/image` | **Firebase ID token** | **Implemented** | Uses OpenRouter `recraft/recraft-v4.1-flash-v2:free`; returns base64 data URL |
 | `generate_music` | `POST /api/music` | **Firebase ID token** | **Implemented** | Async Treblo v3 (`action="create"` returns `task_id`, poll with `action="status"`) |
 | `generate_video` | *None on Vercel backend* | N/A | **Not exposed** | In `MrBunny-AI_V3`, video runs browser-side via `Lightricks/LTX-2-3` on Hugging Face ZeroGPU using each user's own HF OAuth token. Reported honestly by `get_mrbunny_capabilities` |

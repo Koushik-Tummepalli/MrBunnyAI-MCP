@@ -471,11 +471,10 @@ class MrBunnyClient:
                     "backend": f"{self.settings.mrbunny_api_base_url}/api/ocr",
                     "provider": "OCR.space",
                     "notes": (
-                        "Enabled."
+                        "Enabled (uses MrBunnyAI backend /api/ocr; requires Firebase ID token)."
                         if self.settings.ocr_enabled
-                        else "Disabled until OCR_API_KEY is configured on MrBunnyAI backend "
-                        "(lib/secrets.js currently contains a placeholder value) and "
-                        "MRBUNNY_OCR_ENABLED=true is set."
+                        else "Disabled on this MCP server (set MRBUNNY_OCR_ENABLED=true to enable "
+                        "using MrBunnyAI's Vercel OCR_API_KEY)."
                     ),
                 },
                 "generate_image": {

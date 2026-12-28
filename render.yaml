@@ -25,7 +25,7 @@ services:
       - key: ALLOWED_ORIGINS
         value: ""
       - key: MRBUNNY_OCR_ENABLED
-        value: "false"
+        value: "true"
       - key: MRBUNNY_IMAGE_ENABLED
         value: "true"
       - key: MRBUNNY_MUSIC_ENABLED
