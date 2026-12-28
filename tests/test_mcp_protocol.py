@@ -121,6 +121,14 @@ def live_mcp_server():
 
 async def test_health_and_http_auth_enforcement(live_mcp_server: str) -> None:
     async with httpx.AsyncClient(trust_env=False) as http:
+        root_json = await http.get(f"{live_mcp_server}/", headers={"Accept": "application/json"})
+        assert root_json.status_code == 200
+        assert root_json.json()["mcp_endpoint"] == "/mcp"
+
+        root_html = await http.get(f"{live_mcp_server}/", headers={"Accept": "text/html"})
+        assert root_html.status_code == 200
+        assert "MrBunnyAI Official MCP Server" in root_html.text
+
         health = await http.get(f"{live_mcp_server}/health")
         assert health.status_code == 200
         assert health.json()["status"] == "ok"

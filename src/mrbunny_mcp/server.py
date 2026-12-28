@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import logging
 from typing import Any
@@ -9,7 +10,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import __version__
@@ -64,6 +65,77 @@ def create_mcp_server(
     )
 
     register_tools(mcp, mrbunny_client)
+
+    @mcp.custom_route("/", methods=["GET"])
+    async def index(request: Request) -> Response:
+        info = {
+            "service": "MrBunnyAI Official MCP Server",
+            "version": __version__,
+            "status": "ok",
+            "transport": "streamable-http",
+            "mcp_endpoint": cfg.mcp_path,
+            "health": "/health",
+            "auth_required": cfg.auth_required,
+            "website": cfg.mrbunny_api_base_url,
+            "repository": "https://github.com/Koushik-Tummepalli/MrBunnyAI-MCP",
+            "tools": [
+                "get_mrbunny_capabilities",
+                "search_wikipedia",
+                "ask_mrbunny",
+                "extract_text_from_image",
+                "generate_image",
+                "generate_music",
+            ],
+            "note": (
+                "Connect an MCP client to /mcp using 'Authorization: Bearer <MCP_API_KEY>'. "
+                "Protected MrBunnyAI tools also require 'X-MrBunny-Firebase-Token: <Firebase ID token>'."
+            ),
+        }
+        accept = request.headers.get("accept", "")
+        if "text/html" in accept:
+            html = (
+                "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+                "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                "<title>MrBunnyAI MCP Server</title>"
+                "<style>"
+                "body{font-family:system-ui,-apple-system,sans-serif;background:#0f1016;color:#f3f4f8;"
+                "margin:0;padding:40px 20px;line-height:1.55}"
+                ".card{max-width:680px;margin:0 auto;background:#191b26;border:1px solid #2b2f42;"
+                "border-radius:16px;padding:28px 32px}"
+                "h1{margin:0 0 8px;font-size:1.6rem}p{color:#c4c8d8;margin:8px 0}"
+                "code{background:#0f1016;padding:2px 6px;border-radius:6px;color:#9ef0b8}"
+                ".badge{display:inline-block;background:#173d26;color:#7ff0a6;padding:3px 10px;"
+                "border-radius:999px;font-size:.82rem;margin-bottom:14px}"
+                "ul{color:#d8dce8;padding-left:20px}li{margin:4px 0}"
+                "a{color:#8ab4ff;text-decoration:none}a:hover{text-decoration:underline}"
+                "</style></head><body><div class='card'>"
+                "<span class='badge'>Status: Live</span>"
+                "<h1>MrBunnyAI Official MCP Server</h1>"
+                "<p>Model Context Protocol (Streamable HTTP) server extending "
+                f"<a href='{html_lib.escape(cfg.mrbunny_api_base_url, quote=True)}'>MrBunnyAI</a>.</p>"
+                f"<p><strong>MCP Endpoint:</strong> <code>{html_lib.escape(cfg.mcp_path)}</code> &nbsp;|&nbsp; "
+                "<strong>Health:</strong> <a href='/health'><code>/health</code></a></p>"
+                "<p><strong>Authentication:</strong> Send <code>Authorization: Bearer &lt;MCP_API_KEY&gt;</code> "
+                "to <code>/mcp</code>. User-scoped tools (<code>ask_mrbunny</code>, "
+                "<code>extract_text_from_image</code>, <code>generate_image</code>, "
+                "<code>generate_music</code>) also accept "
+                "<code>X-MrBunny-Firebase-Token</code>.</p>"
+                "<p><strong>Available Tools:</strong></p>"
+                "<ul>"
+                "<li><code>get_mrbunny_capabilities</code> — Server status &amp; tool availability</li>"
+                "<li><code>search_wikipedia</code> — English Wikipedia lookup (no Firebase token required)</li>"
+                "<li><code>ask_mrbunny</code> — Chat with MrBunnyAI</li>"
+                "<li><code>extract_text_from_image</code> — OCR text reading</li>"
+                "<li><code>generate_image</code> — Image generation</li>"
+                "<li><code>generate_music</code> — Music generation (create + status)</li>"
+                "</ul>"
+                "<p style='margin-top:18px;font-size:.9rem'>"
+                "<a href='https://github.com/Koushik-Tummepalli/MrBunnyAI-MCP'>GitHub Repository</a>"
+                f" &nbsp;&middot;&nbsp; v{__version__}</p>"
+                "</div></body></html>"
+            )
+            return HTMLResponse(html)
+        return JSONResponse(info)
 
     @mcp.custom_route("/health", methods=["GET"])
     async def health_check(_request: Request) -> JSONResponse:
@@ -171,8 +243,8 @@ class SecurityAndAuthMiddleware:
             await send({"type": "http.response.body", "body": b""})
             return
 
-        # Public liveness probe (returns no secrets or user data).
-        if path == "/health" and method == "GET":
+        # Public landing page and liveness probe (return no secrets or user data).
+        if path in {"/", "/health"} and method == "GET":
             await self.app(scope, receive, send)
             return
 
