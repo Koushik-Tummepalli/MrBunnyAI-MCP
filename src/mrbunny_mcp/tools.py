@@ -15,7 +15,7 @@ from .client import MrBunnyClient
 from .errors import AuthenticationError, MrBunnyMCPError, ValidationError
 
 logger = logging.getLogger("mrbunny_mcp.tools")
-GUEST_CHAT_LIMIT = 10
+GUEST_CHAT_LIMIT = 5
 _guest_chat_counts: dict[str, int] = {}
 
 
@@ -148,7 +148,7 @@ def register_tools(mcp: MCPServer, client: MrBunnyClient) -> None:
                 used = _guest_chat_counts.get(auth_ctx.client_key, 0)
                 if used >= GUEST_CHAT_LIMIT:
                     raise AuthenticationError(
-                        "You've used your 10 free guest messages. "
+                        "You've used your 5 free guest messages. "
                         "Pass X-MrBunny-Firebase-Token to continue."
                     )
                 _guest_chat_counts[auth_ctx.client_key] = used + 1

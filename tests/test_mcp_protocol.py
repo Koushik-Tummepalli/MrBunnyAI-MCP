@@ -219,7 +219,7 @@ async def test_mcp_initialize_discovery_and_tool_calls(live_mcp_server: str) -> 
                 assert invalid.is_error is True
 
 
-async def test_ask_mrbunny_guest_trial_allows_10_then_requires_token(
+async def test_ask_mrbunny_guest_trial_allows_5_then_requires_token(
     live_mcp_server: str,
 ) -> None:
     from mrbunny_mcp import tools as tools_mod
@@ -232,7 +232,7 @@ async def test_ask_mrbunny_guest_trial_allows_10_then_requires_token(
         ) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
-                for _ in range(10):
+                for _ in range(5):
                     ok = await session.call_tool("ask_mrbunny", {"question": "Hello"})
                     assert ok.is_error is False
                 blocked = await session.call_tool("ask_mrbunny", {"question": "Hello again"})
